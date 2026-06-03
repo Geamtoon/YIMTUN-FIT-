@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0a">
+<title>YIMTUN-FIT</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0a;--s1:#131313;--s2:#1a1a1a;--b1:#2a2a2a;--b2:#383838;
+  --txt:#f0f0f0;--sub:#b0b0b0;--mut:#787878;--fnt:#4a4a4a;
+  --acc:#f5c518;--acc2:#1a1600;--grn:#4ade80;--grn2:#0d1f10;
+}
+html,body{background:var(--bg);color:var(--txt);font-family:'Barlow','Segoe UI',sans-serif;max-width:480px;margin:0 auto;min-height:100vh;overflow-x:hidden}
+
+/* MARBLE BACKGROUND */
+body::before{content:'';position:fixed;inset:0;opacity:.028;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size:200px 200px}
+body::after{content:'';position:fixed;inset:0;opacity:.018;pointer-events:none;z-index:0;
+  background-image:repeating-linear-gradient(
+    -45deg,transparent,transparent 40px,rgba(255,255,255,.08) 40px,rgba(255,255,255,.08) 41px,
+    transparent 41px,transparent 80px,rgba(255,255,255,.04) 80px,rgba(255,255,255,.04) 81px
+  )}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#f5c518;border-radius:2px}
+input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+
+/* SCREENS */
+.screen{display:none;padding-bottom:90px;position:relative;z-index:1}
+.screen.active{display:block;animation:slideIn .22s cubic-bezier(.25,.46,.45,.94)}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* TAP */
+.tap{transition:opacity .08s,transform .08s;cursor:pointer}.tap:active{opacity:.68;transform:scale(.96)}
+
+/* NAV */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  background:rgba(10,10,10,.97);backdrop-filter:blur(20px);
+  border-top:1px solid var(--b1);display:flex;justify-content:space-around;
+  padding:8px 0 18px;z-index:200}
+.nav-btn{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;
+  align-items:center;gap:2px;font-size:9px;font-weight:700;font-family:'Barlow Condensed',sans-serif;
+  cursor:pointer;padding:4px 16px;letter-spacing:1.5px;transition:color .15s}
+.nav-btn.active{color:var(--acc)}
+.nav-btn .icon{font-size:19px}
+
+/* TYPOGRAPHY */
+.bc{font-family:'Barlow Condensed',sans-serif;letter-spacing:1px}
+.bc-lg{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-style:italic;font-weight:900;letter-spacing:2px;line-height:1}
+.bc-md{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-style:italic;font-weight:800;letter-spacing:1.5px}
+.bc-sm{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:1px}
+.lbl{font-size:9px;letter-spacing:2.5px;color:var(--mut);font-weight:700;font-family:'Barlow Condensed',sans-serif;margin-bottom:10px}
+
+/* CARDS */
+.card{background:var(--s1);border-radius:14px;border:1px solid var(--b1)}
+.inset{background:var(--s2);border-radius:10px;border:1px solid var(--b1)}
+
+/* BUTTONS */
+.btn{border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:1.5px;cursor:pointer;width:100%;transition:all .15s}
+.btn-acc{background:var(--acc);color:#000}
+.btn-ghost{background:var(--s1);border:1px solid var(--b1);color:var(--sub)}
+.btn-sm{padding:6px 14px;font-size:12px;width:auto;border-radius:8px}
+
+/* INPUTS */
+.set-input{background:#080808;border:1px solid var(--b1);border-radius:8px;color:var(--txt);
+  padding:10px;font-size:15px;font-family:'Barlow',sans-serif;outline:none;width:100%;transition:border .15s}
+.set-input:focus{border-color:var(--acc)}
+
+/* TAGS */
+.muscle-tag{font-size:8px;padding:2px 6px;border-radius:4px;font-weight:700;letter-spacing:.5px;font-family:'Barlow Condensed',sans-serif}
+.rir-badge{font-size:9px;font-weight:800;border-radius:5px;padding:2px 6px;letter-spacing:.5px;text-align:center;white-space:nowrap;font-family:'Barlow Condensed',sans-serif}
+.rir-pending{color:var(--acc);background:var(--acc2);border:1px solid #3a2a00}
+.rir-done{color:var(--grn);background:var(--grn2);border:1px solid #1a4a20}
+
+/* WEEK PILLS */
+.wpill{width:30px;height:30px;border-radius:50%;border:1px solid var(--b1);background:var(--s1);
+  color:var(--sub);font-weight:800;font-size:12px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;transition:all .15s}
+.wpill.active{border:2px solid var(--acc);background:var(--acc);color:#000}
+
+/* EX PILLS */
+.expill{flex-shrink:0;background:var(--s1);border:1px solid var(--b1);color:var(--mut);
+  padding:5px 11px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;letter-spacing:.8px;transition:all .15s}
+.expill.cur{background:var(--acc);border-color:var(--acc);color:#000}
+.expill.done{background:var(--grn2);border-color:#1a4a20;color:var(--grn)}
+
+/* PROGRESS BAR */
+.pbar-t{height:3px;background:var(--b1);border-radius:2px}
+.pbar-f{height:100%;background:var(--acc);border-radius:2px;transition:width .35s}
+
+/* COLLAPSIBLE */
+.coll-body{display:none}.coll-body.open{display:block}
+
+/* WARMUP BANNER */
+.wu-banner{background:#0d0d00;border-bottom:1px solid #252500;padding:10px 16px;display:flex;gap:10px;align-items:flex-start}
+
+/* TIMER OVERLAY */
+#timer-overlay{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.92);backdrop-filter:blur(10px);flex-direction:column;gap:20px}
+#timer-overlay.show{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.timer-ring-wrap{position:relative;width:220px;height:220px}
+.timer-ring-wrap svg{transform:rotate(-90deg)}
+#timer-big-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.timer-num-text{font-family:'Barlow Condensed',sans-serif;font-size:80px;font-weight:900;font-style:italic;color:var(--acc);line-height:1}
+.timer-label{font-size:11px;letter-spacing:2px;color:var(--mut);font-family:'Barlow Condensed',sans-serif;font-weight:700}
+.timer-status-text{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:var(--sub)}
+.timer-presets{display:flex;gap:10px}
+.timer-preset-btn{padding:8px 16px;background:var(--s2);border:1px solid var(--b2);border-radius:10px;
+  color:var(--sub);font-size:13px;font-weight:700;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px}
+
+/* STAT CARD */
+.stat-card{flex:1;background:var(--s1);border-radius:12px;padding:10px 12px;border:1px solid var(--b1)}
+
+/* RULE ITEM */
+.rule-item{padding:12px 16px;border-bottom:1px solid #161616;display:flex;gap:12px;align-items:flex-start}
+.rule-item:last-child{border-bottom:none}
+
+/* HISTORY */
+.hist-entry{margin:0 16px 10px}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div style="background:linear-gradient(160deg,#191909 0%,#111 60%,#0a0a0a 100%);padding:52px 20px 20px;border-bottom:2px solid var(--acc);position:relative;overflow:hidden">
+    <div style="position:absolute;right:-20px;top:-10px;font-family:'Barlow Condensed',sans-serif;font-size:140px;font-weight:900;font-style:italic;color:rgba(245,197,24,.04);line-height:1;pointer-events:none;user-select:none">FIT</div>
+    <div style="font-size:10px;letter-spacing:3px;color:var(--acc);font-weight:800;font-family:'Barlow Condensed',sans-serif;margin-bottom:2px">MIN-MAX PROGRAM</div>
+    <div class="bc-lg" id="h-week-label">—</div>
+    <div id="h-week-note" style="font-size:13px;color:var(--sub);margin-top:5px;font-weight:500"></div>
+    <div id="h-block2" style="display:none;margin-top:8px;font-size:11px;background:#1a1200;border:1px solid #3a2800;border-radius:8px;padding:6px 10px;color:var(--acc);font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px">⚡ BLOCK 2 — INTENSITY TECHNIQUES ACTIVE ON LAST SETS</div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <div class="stat-card"><div class="lbl" style="margin-bottom:2px">TOTAL</div><div class="bc-md" id="s-total" style="color:var(--acc)">0</div></div>
+      <div class="stat-card"><div class="lbl" style="margin-bottom:2px">THIS WEEK</div><div class="bc-md" id="s-wk" style="color:var(--acc)">0</div></div>
+      <div class="stat-card"><div class="lbl" style="margin-bottom:2px">WEEK</div><div class="bc-md" id="s-wkn" style="color:var(--acc)">0/12</div></div>
+    </div>
+  </div>
+  <div style="padding:14px 20px 0;display:flex;align-items:center;gap:8px">
+    <span style="font-size:10px;color:var(--mut);letter-spacing:1.5px;flex-shrink:0;font-family:'Barlow Condensed',sans-serif;font-weight:700">WEEK</span>
+    <div id="week-pills" style="display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px"></div>
+  </div>
+  <div style="padding:16px 20px 0"><div class="lbl">TODAY</div><div id="today-status"></div></div>
+  <div style="padding:16px 20px 0">
+    <div class="lbl">START WORKOUT</div>
+    <div id="workout-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+  </div>
+  <div style="padding:16px 20px 0">
+    <button class="card tap" onclick="toggleRules()" style="width:100%;background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:var(--txt);font-family:inherit">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px">📌</span>
+        <div style="text-align:left">
+          <div class="bc-sm" style="font-style:italic">PROGRAM RULES</div>
+          <div style="font-size:10px;color:var(--sub)">Key notes from the PDF</div>
+        </div>
+      </div>
+      <span id="rules-arr" style="color:var(--mut);font-size:13px">▼</span>
+    </button>
+    <div id="rules-body" class="coll-body" style="background:var(--s1);border:1px solid var(--b1);border-top:none;border-radius:0 0 14px 14px;overflow:hidden"></div>
+  </div>
+</div>
+
+<!-- PROGRAM -->
+<div id="screen-program" class="screen">
+  <div style="padding:56px 20px 16px;border-bottom:1px solid var(--b1)">
+    <div id="prog-wk" class="lbl" style="margin-bottom:2px"></div>
+    <div class="bc-lg">PROGRAM</div>
+    <div id="prog-note" style="font-size:12px;color:var(--sub);margin-top:3px"></div>
+  </div>
+  <div id="prog-list"></div>
+</div>
+
+<!-- ACTIVE -->
+<div id="screen-active" class="screen" style="min-height:100vh;background:#080808;padding-bottom:30px">
+  <div id="act-bar" style="background:var(--s1);padding:50px 16px 12px;border-bottom:1px solid var(--b1);position:sticky;top:0;z-index:50">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+      <div>
+        <div id="act-title" style="font-size:10px;letter-spacing:2.5px;color:var(--acc);font-weight:800;font-family:'Barlow Condensed',sans-serif"></div>
+        <div id="act-week" class="bc" style="font-size:26px;font-weight:900;font-style:italic"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="tap btn btn-ghost btn-sm" onclick="cancelWorkout()">CANCEL</button>
+        <button class="tap btn btn-acc btn-sm" onclick="finishWorkout()">FINISH ✓</button>
+      </div>
+    </div>
+    <div class="pbar-t"><div id="act-pbar" class="pbar-f" style="width:0%"></div></div>
+    <div id="act-ptxt" style="font-size:9px;color:var(--mut);margin-top:4px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px"></div>
+  </div>
+  <div id="ex-pills" style="padding:10px 16px;overflow-x:auto;display:flex;gap:6px;scrollbar-width:none"></div>
+  <div id="ex-card" style="padding:0 16px"></div>
+</div>
+
+<!-- HISTORY -->
+<div id="screen-history" class="screen">
+  <div style="padding:56px 20px 16px;border-bottom:1px solid var(--b1)">
+    <div class="bc-lg">HISTORY</div>
+    <div id="hist-cnt" style="font-size:12px;color:var(--sub);margin-top:3px"></div>
+  </div>
+  <div id="hist-list" style="padding-top:4px"></div>
+</div>
+
+<!-- PROGRESS -->
+<div id="screen-progress" class="screen">
+  <div style="padding:56px 20px 16px;border-bottom:1px solid var(--b1)">
+    <div class="bc-lg">PROGRESS</div>
+  </div>
+  <div id="prog-content" style="padding:16px 16px 0"></div>
+</div>
+
+<!-- TIMER OVERLAY -->
+<div id="timer-overlay">
+  <div style="text-align:center">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:var(--mut);margin-bottom:12px">REST TIMER</div>
+    <div class="timer-ring-wrap">
+      <svg width="220" height="220" viewBox="0 0 220 220">
+        <circle cx="110" cy="110" r="100" fill="none" stroke="#1a1a1a" stroke-width="6"/>
+        <circle id="t-circle" cx="110" cy="110" r="100" fill="none" stroke="#f5c518" stroke-width="6"
+          stroke-dasharray="628.3" stroke-dashoffset="628.3" stroke-linecap="round"/>
+      </svg>
+      <div id="timer-big-num">
+        <div id="t-num" class="timer-num-text">—</div>
+        <div class="timer-label">SECONDS</div>
+      </div>
+    </div>
+    <div id="t-status" class="timer-status-text">REST</div>
+    <div class="timer-presets" style="margin-top:8px">
+      <button class="timer-preset-btn tap" onclick="startRest(60)">60s</button>
+      <button class="timer-preset-btn tap" onclick="startRest(90)">90s</button>
+      <button class="timer-preset-btn tap" onclick="startRest(120)">2m</button>
+      <button class="timer-preset-btn tap" onclick="startRest(180)">3m</button>
+      <button class="timer-preset-btn tap" onclick="startRest(300)">5m</button>
+    </div>
+    <button class="tap" onclick="stopTimer()" style="margin-top:14px;background:#1a1a1a;border:1px solid #2a2a2a;color:#888;padding:10px 30px;border-radius:10px;font-size:13px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:1.5px;cursor:pointer">CLOSE ✕</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-btn tap active" id="nav-home" onclick="navigate('home')"><span class="icon">🏠</span><span>HOME</span></button>
+  <button class="nav-btn tap" id="nav-program" onclick="navigate('program')"><span class="icon">📋</span><span>PROGRAM</span></button>
+  <button class="nav-btn tap" id="nav-history" onclick="navigate('history')"><span class="icon">📅</span><span>HISTORY</span></button>
+  <button class="nav-btn tap" id="nav-progress" onclick="navigate('progress')"><span class="icon">📈</span><span>PROGRESS</span></button>
+</nav>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const SPLIT=["Full Body","Upper","Lower","Arms & Delts"];
+const MC={Chest:"#e63946",Shoulders:"#f4a261","Mid-Back":"#2a9d8f",Lats:"#457b9d",Biceps:"#a855f7",Triceps:"#1982c4",Forearms:"#65a30d",Quads:"#ff595e",Hamstrings:"#eab308",Glutes:"#a855f7",Calves:"#fb5607",Abs:"#3a86ff",Traps:"#8338ec"};
+
+// Week labels — 12 weeks, 2 blocks of 6
+const WL={
+  1:{l:"Block 1 — Intro Week",n:"Focus on technique. Higher RIR — don't push to failure yet.",b:1},
+  2:{l:"Block 1 — Week 2",n:"Push harder. Most sets to RIR 0 or 1. Make each set count.",b:1},
+  3:{l:"Block 1 — Week 3",n:"Match or beat Week 2 performance.",b:1},
+  4:{l:"Block 1 — Week 4",n:"Build on Week 3. Maintain intensity.",b:1},
+  5:{l:"Block 1 — Week 5",n:"Push hard — near-failure every set.",b:1},
+  6:{l:"Block 1 — Week 6",n:"Final week of Block 1. Max effort.",b:1},
+  7:{l:"Block 2 — Deload Week",n:"Back off intentionally. Higher RIR — recovery week.",b:2,deload:true},
+  8:{l:"Block 2 — Week 2",n:"Intensity techniques begin on last sets.",b:2},
+  9:{l:"Block 2 — Week 3",n:"Push hard with intensity techniques.",b:2},
+  10:{l:"Block 2 — Week 4",n:"Match or beat Week 9.",b:2},
+  11:{l:"Block 2 — Week 5",n:"Near-max effort — peak is close.",b:2},
+  12:{l:"Block 2 — Week 6 (Peak)",n:"Best performance. Max effort on every set.",b:2}
+};
+
+// RIR per exercise per week extracted from PDF
+// Format: [set1_rir, set2_rir] or [set1_rir] for single-set exercises
+// Week 1=intro(higher RIR), Week 7=deload(higher RIR), rest mostly 0-1
+const RIR_TABLE = {
+  // Full Body exercises (indices 0-5)
+  // 0: Lying Leg Curl, 1: Squat, 2: Barbell Incline Press, 3: Incline DB Y-Raise, 4: Pull-Up, 5: Standing Calf Raise
+  "Full Body": {
+    0: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]},
+    1: {1:[3,2],2:[1,0],3:[1,0],4:[1,0],5:[1,0],6:[1,0],7:[3,2],8:[1,0],9:[1,0],10:[1,0],11:[1,0],12:[1,0]},
+    2: {1:[2,1],2:[1,0],3:[1,0],4:[1,0],5:[1,0],6:[1,0],7:[2,1],8:[1,0],9:[1,0],10:[1,0],11:[1,0],12:[1,0]},
+    3: {1:[0],  2:[0],  3:[0],  4:[0],  5:[0],  6:[0],  7:[0],  8:[0],  9:[0],  10:[0], 11:[0], 12:[0]},
+    4: {1:[2,1],2:[1,0],3:[1,0],4:[1,0],5:[1,0],6:[1,0],7:[2,2],8:[1,0],9:[1,0],10:[1,0],11:[1,0],12:[1,0]},
+    5: {1:[0],  2:[0],  3:[0],  4:[0],  5:[0],  6:[0],  7:[0],  8:[0],  9:[0],  10:[0], 11:[0], 12:[0]}
+  },
+  // Upper exercises (indices 0-6)
+  // 0:Close-Grip Pulldown,1:T-Bar Row,2:Shrug,3:Machine Chest Press,4:High-Cable Lateral,5:1-Arm Reverse Pec,6:Cable Crunch
+  "Upper": {
+    0: {1:[2,1],2:[1,0],3:[1,0],4:[1,0],5:[1,0],6:[1,0],7:[2,1],8:[1,0],9:[1,0],10:[1,0],11:[1,0],12:[1,0]},
+    1: {1:[2,1],2:[1,0],3:[1,0],4:[1,0],5:[1,0],6:[1,0],7:[2,1],8:[1,0],9:[1,0],10:[1,0],11:[1,0],12:[1,0]},
+    2: {1:[1],  2:[0],  3:[0],  4:[0],  5:[0],  6:[0],  7:[1],  8:[0],  9:[0],  10:[0], 11:[0], 12:[0]},
+    3: {1:[2,1],2:[1,0],3:[1,0],4:[1,0],5:[1,0],6:[1,0],7:[2,1],8:[1,0],9:[1,0],10:[1,0],11:[1,0],12:[1,0]},
+    4: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]},
+    5: {1:[0],  2:[0],  3:[0],  4:[0],  5:[0],  6:[0],  7:[0],  8:[0],  9:[0],  10:[0], 11:[0], 12:[0]},
+    6: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]}
+  },
+  // Lower exercises (indices 0-4)
+  // 0:Leg Extension,1:Barbell RDL,2:Machine Hip Thrust,3:Leg Press,4:Standing Calf Raise
+  "Lower": {
+    0: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]},
+    1: {1:[3,2],2:[2,1],3:[2,1],4:[2,1],5:[2,1],6:[2,1],7:[3,3],8:[2,1],9:[2,1],10:[2,1],11:[2,1],12:[2,1]},
+    2: {1:[2,1],2:[1,0],3:[1,0],4:[1,0],5:[1,0],6:[1,0],7:[2,1],8:[1,0],9:[1,0],10:[1,0],11:[1,0],12:[1,0]},
+    3: {1:[1],  2:[0],  3:[0],  4:[0],  5:[0],  6:[0],  7:[1],  8:[0],  9:[0],  10:[0], 11:[0], 12:[0]},
+    4: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]}
+  },
+  // Arms & Delts (indices 0-8)
+  "Arms & Delts": {
+    0: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]},
+    1: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]},
+    2: {1:[0],  2:[0],  3:[0],  4:[0],  5:[0],  6:[0],  7:[0],  8:[0],  9:[0],  10:[0], 11:[0], 12:[0]},
+    3: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]},
+    4: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]},
+    5: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]},
+    6: {1:[0],  2:[0],  3:[0],  4:[0],  5:[0],  6:[0],  7:[0],  8:[0],  9:[0],  10:[0], 11:[0], 12:[0]},
+    7: {1:[1,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[1,1],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]},
+    8: {1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[0,0],8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]}
+  }
+};
+
+// Block 2 intensity techniques (weeks 8-12, last set)
+const TECHNIQUES = {
+  "Full Body": {4:"Lengthened Partials",5:"Lengthened Partials"},
+  "Upper": {},
+  "Lower": {4:"Lengthened Partials"},
+  "Arms & Delts": {6:"Two Drop Sets",7:"Myo-reps"}
+};
+
+const WORKOUTS = {
+"Full Body":[
+  {name:"Lying Leg Curl",wu:"1-2",wun:"~60% × 6-10",sets:2,reps:"6-8",rest:"1-2 min",rs:90,m:["Hamstrings"],sub1:"Seated Leg Curl",sub2:"Nordic Ham Curl",note:"Set the machine so you get the biggest stretch possible at the bottom. Prevent your butt from popping up as you curl."},
+  {name:"Squat (Your Choice)",wu:"2-4",wun:"Set 1: ~45% × 6-10 | Set 2: ~65% × 4-6 | Set 3: ~85% × 3-4 | Set 4: ~85% × 2-4",sets:2,reps:"6-8",rest:"3-5 min",rs:240,m:["Quads","Glutes"],sub1:"Smith Machine Squat",sub2:"Hack Squat",note:"⚠️ COMPOUND — at RIR 0, you feel you have zero reps left but DO NOT attempt and fail the rep for safety."},
+  {name:"Barbell Incline Press",wu:"2-4",wun:"Set 1: ~45% × 6-10 | Set 2: ~65% × 4-6 | Set 3: ~85% × 3-4 | Set 4: ~85% × 2-4",sets:2,reps:"6-8",rest:"3-5 min",rs:240,m:["Chest","Shoulders"],sub1:"Smith Machine Incline Press",sub2:"DB Incline Press",note:"30° or 45° bench. 1-second pause at the bottom. ⚠️ COMPOUND — don't attempt the failing rep at RIR 0."},
+  {name:"Incline DB Y-Raise",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:1,reps:"8-10",rest:"1-2 min",rs:75,m:["Shoulders"],sub1:"Cable Y-Raise",sub2:"Machine Lateral Raise",note:"Use 30° incline bench (back against bench) and lift weight up and out in a Y shape."},
+  {name:"Pull-Up (Wide Grip)",wu:"1-2",wun:"Set 1: ~50% × 6-10 | Set 2: ~70% × 4-6",sets:2,reps:"6-8",rest:"2-3 min",rs:150,m:["Lats","Mid-Back"],sub1:"Lat Pulldown (Wide Grip)",sub2:"1-Arm Cable Pulldown",note:"Control the negative and feel your lats pulling apart. Full ROM!"},
+  {name:"Standing Calf Raise",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:1,reps:"6-8",rest:"1-2 min",rs:75,m:["Calves"],sub1:"Leg Press Calf Press",sub2:"Donkey Calf Raise",note:"1-2 second pause at the bottom. Roll your ankle back and forth on the balls of your feet — don't just go up on toes."}
+],
+"Upper":[
+  {name:"Close-Grip Lat Pulldown",wu:"2-3",wun:"Set 1: ~45% × 6-10 | Set 2: ~65% × 4-6 | Set 3: ~85% × 3-4",sets:2,reps:"8-10",rest:"2-3 min",rs:150,m:["Lats","Mid-Back"],sub1:"Close-Grip Pull-Up",sub2:"1-Arm Cable Pulldown",note:"Lean back ~15° and drive elbows down as you squeeze shoulder blades together. Should feel like a mix of lats and mid-traps."},
+  {name:"Chest-Supported T-Bar Row",wu:"2-3",wun:"Set 1: ~45% × 6-10 | Set 2: ~65% × 4-6 | Set 3: ~85% × 3-4",sets:2,reps:"8-10",rest:"2-3 min",rs:150,m:["Mid-Back","Lats"],sub1:"Chest-Supported Machine Row",sub2:"Chest-Supported DB Row",note:"Flare elbows out at ~45° and squeeze shoulder blades together hard at the top of each rep."},
+  {name:"Machine Shrug",wu:"1-2",wun:"Set 1: ~50% × 6-10 | Set 2: ~70% × 4-6",sets:1,reps:"6-8",rest:"1-2 min",rs:75,m:["Traps"],sub1:"Barbell Shrug",sub2:"Cable Shrug-In",note:"Think about shrugging up to your ears. Use straps if possible."},
+  {name:"Machine Chest Press",wu:"2-4",wun:"Set 1: ~45% × 6-10 | Set 2: ~60% × 4-6 | Set 3: ~75% × 3-5 | Set 4: ~85% × 2-4",sets:2,reps:"8-10",rest:"3-5 min",rs:240,m:["Chest","Shoulders"],sub1:"Smith Machine Bench Press",sub2:"DB Bench Press",note:"1 second pause at the bottom maintaining tension on the pecs. ⚠️ COMPOUND — don't attempt the failing rep at RIR 0."},
+  {name:"High-Cable Lateral Raise",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:2,reps:"8-10",rest:"1-2 min",rs:75,m:["Shoulders"],sub1:"DB Lateral Raise",sub2:"Machine Lateral Raise",note:"Set cable at hip height. Let your hand go slightly past your midline at the bottom for a deep stretch on the side delt."},
+  {name:"1-Arm Reverse Pec Deck",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:1,reps:"8-10",rest:"1-2 min",rs:75,m:["Mid-Back"],sub1:"Lying Reverse DB Flye",sub2:"Reverse Cable Crossover",note:"Sweep the weight out to create the largest semi-circle possible with your arm."},
+  {name:"Cable Crunch",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:2,reps:"6-8",rest:"1-2 min",rs:75,m:["Abs"],sub1:"Weighted Crunch",sub2:"Machine Crunch",note:"Round your lower back as you crunch. Maintain a mind-muscle connection with your 6-pack."}
+],
+"Lower":[
+  {name:"Leg Extension",wu:"1-2",wun:"Set 1: ~50% × 6-10 | Set 2: ~70% × 4-6",sets:2,reps:"8-10",rest:"1-2 min",rs:75,m:["Quads"],sub1:"Reverse Nordic",sub2:"Sissy Squat",note:"Set the seat back as far as comfortable. Grab the handles as hard as you can to pull your butt down into the seat."},
+  {name:"Barbell RDL",wu:"2-3",wun:"Set 1: ~45% × 6-10 | Set 2: ~65% × 4-6 | Set 3: ~85% × 3-4",sets:2,reps:"6-8",rest:"2-3 min",rs:150,m:["Hamstrings","Glutes"],sub1:"DB RDL",sub2:"Seated Cable Deadlift",note:"Stick glutes straight back as you lower the bar down. Deep stretch at the bottom, keep spine neutral — don't round forward."},
+  {name:"Machine Hip Thrust",wu:"2-4",wun:"Set 1: ~45% × 6-10 | Set 2: ~60% × 4-6 | Set 3: ~75% × 3-5 | Set 4: ~85% × 2-4",sets:2,reps:"6-8",rest:"2-3 min",rs:150,m:["Glutes"],sub1:"Barbell Hip Thrust",sub2:"45° Hyperextension",note:"Squeeze your glutes hard at the top and control the weight on the way down."},
+  {name:"Leg Press",wu:"2-4",wun:"Set 1: ~45% × 6-10 | Set 2: ~60% × 4-6 | Set 3: ~75% × 3-5 | Set 4: ~85% × 2-4",sets:1,reps:"6-8",rest:"2-3 min",rs:150,m:["Quads","Glutes"],sub1:"Smith Machine Squat",sub2:"Barbell Squat",note:"Feet lower on platform for more quad focus. As deep as possible without excessive back rounding. ⚠️ COMPOUND — don't attempt the failing rep at RIR 0."},
+  {name:"Standing Calf Raise",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:2,reps:"8-10",rest:"1-2 min",rs:75,m:["Calves"],sub1:"Leg Press Calf Press",sub2:"Donkey Calf Raise",note:"1-2 second pause at the bottom. Roll your ankle back and forth on the balls of your feet."}
+],
+"Arms & Delts":[
+  {name:"Bayesian Cable Curl",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:2,reps:"6-8",rest:"1-2 min",rs:75,m:["Biceps"],sub1:"Incline DB Curl",sub2:"Standing DB Curl",note:"Optionally lean forward as you curl. Control the negative — feel a deep stretch at the bottom."},
+  {name:"Overhead Cable Triceps Ext.",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:2,reps:"8-10",rest:"1-2 min",rs:75,m:["Triceps"],sub1:"Overhead DB Triceps Ext.",sub2:"Skull Crusher",note:"Feel a deep stretch on the triceps throughout the entire negative."},
+  {name:"Modified Zottman Curl",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:1,reps:"8-10",rest:"1-2 min",rs:75,m:["Biceps"],sub1:"DB Hammer Curl",sub2:"Preacher Hammer Curl",note:"Hammer curl on the way up, supinated curl (palms up) on the way down."},
+  {name:"Cable Triceps Kickback",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:2,reps:"8-10",rest:"1-2 min",rs:75,m:["Triceps"],sub1:"Seated Dip Machine",sub2:"Close Grip Dip",note:"Keep your upper arm behind your torso throughout the entire ROM."},
+  {name:"DB Wrist Curl",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:2,reps:"8-10",rest:"1-2 min",rs:75,m:["Forearms"],sub1:"Cable Wrist Curl",sub2:"—",note:"Smooth, controlled reps."},
+  {name:"DB Wrist Extension",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:2,reps:"8-10",rest:"1-2 min",rs:75,m:["Forearms"],sub1:"Cable Wrist Extension",sub2:"—",note:"Smooth, controlled reps."},
+  {name:"Alternating DB Curl",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:1,reps:"6-8",rest:"1-2 min",rs:75,m:["Biceps"],sub1:"Barbell Curl",sub2:"EZ-Bar Curl",note:"Slow, controlled reps!"},
+  {name:"Machine Lateral Raise",wu:"0-1",wun:"~60% × 6-10 (if needed)",sets:2,reps:"8-10",rest:"1-2 min",rs:75,m:["Shoulders"],sub1:"High-Cable Lateral Raise",sub2:"DB Lateral Raise",note:"Focus on squeezing your side delt to move the weight."},
+  {name:"Dead Hang (optional)",wu:"0",wun:"No warm-up needed",sets:2,reps:"Max time",rest:"1-2 min",rs:75,m:["Forearms"],sub1:"—",sub2:"—",note:"Try to add a few more seconds each week!"}
+]
+};
+
+const RULES=[
+  {i:"🎯",t:"RIR = Reps In Reserve",b:"RIR 0 = failure. RIR 1 = 1 rep left. Most sets should be RIR 0 or 1 — make every set count."},
+  {i:"⚠️",t:"Compounds: don't attempt the failing rep",b:"Squat, Incline Press, Leg Press & Smith Lunge — RIR 0 = zero reps left, but stop before attempting and failing that rep (safety)."},
+  {i:"💀",t:"All other exercises: actually fail",b:"Isolation exercises — RIR 0 means you literally attempted the next rep and couldn't complete it."},
+  {i:"📈",t:"Progress load when you hit the top of the range",b:"Once you complete all sets at the top of the rep range (e.g. 8 reps on 6-8), increase the weight next session."},
+  {i:"🔥",t:"Volume is low — quality over quantity",b:"Only 2 sets per exercise. Zero wasted sets. Every rep, every set done with full focus and intent."},
+  {i:"⏱️",t:"Rest matters — don't rush",b:"Compounds need 3-5 min rest. Isolation: 1-2 min. Longer rest = more recovery = better performance."},
+  {i:"🔁",t:"Block 2 adds intensity techniques (Weeks 8-12)",b:"Drop sets, Myo-reps, Lengthened partials, and Weighted static holds on the LAST set of select exercises."},
+  {i:"😴",t:"Deload on Week 7",b:"Week 7 is a deliberate deload. Train lighter, higher RIR. Programmed recovery — don't skip it."},
+  {i:"🌡️",t:"Always warm up",b:"5 min light cardio + exercise-specific warm-up sets before working sets. Read Notes for each exercise first."},
+  {i:"🔄",t:"Can run the program more than once",b:"After Week 12, loop back to Week 1. Can also run 3x/week by carrying over missed workouts to the following week."}
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const S={
+  get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+let CW=S.get("cw",1);
+let LOGS=S.get("logs",{});
+let AW=null; // active workout
+let CEX=0;   // current exercise index
+let TI=null; // timer interval
+let TS=0,TT=120; // timer secs, target
+let rulesOpen=false;
+
+const today=()=>new Date().toISOString().split("T")[0];
+const fmt=d=>new Date(d+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const getRIR=(workout,exIdx,week)=>{
+  const t=RIR_TABLE[workout];
+  if(!t||t[exIdx]===undefined)return null;
+  return t[exIdx][week]||t[exIdx][1];
+};
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function navigate(tab){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  const s=document.getElementById("screen-"+tab);
+  if(s)s.classList.add("active");
+  const n=document.getElementById("nav-"+tab);
+  if(n)n.classList.add("active");
+  document.querySelector("nav").style.display=tab==="active"?"none":"flex";
+  if(tab==="home")renderHome();
+  if(tab==="program")renderProgram();
+  if(tab==="history")renderHistory();
+  if(tab==="progress")renderProgress();
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────────────
+function renderHome(){
+  const wi=WL[CW]||{};
+  document.getElementById("h-week-label").textContent=wi.l||"WEEK "+CW;
+  document.getElementById("h-week-note").textContent=wi.n||"";
+  document.getElementById("h-block2").style.display=(wi.b===2&&!wi.deload)?"block":"none";
+  const total=Object.keys(LOGS).length;
+  const wkCount=Object.keys(LOGS).filter(d=>(new Date()-new Date(d+"T00:00:00"))/86400000<7).length;
+  document.getElementById("s-total").textContent=total;
+  document.getElementById("s-wk").textContent=wkCount;
+  document.getElementById("s-wkn").textContent=CW+"/12";
+  // week pills
+  const pe=document.getElementById("week-pills");pe.innerHTML="";
+  for(let w=1;w<=12;w++){
+    const b=document.createElement("button");
+    b.className="wpill tap"+(w===CW?" active":"");
+    b.textContent=w;
+    b.onclick=(w=>()=>{CW=w;S.set("cw",w);renderHome();renderProgram();})(w);
+    pe.appendChild(b);
+  }
+  // today
+  const tl=LOGS[today()];
+  const ts=document.getElementById("today-status");
+  if(tl){
+    ts.innerHTML=`<div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">✓</div><div><div style="font-weight:700;font-size:14px">${tl.workout} — Done!</div><div style="font-size:11px;color:var(--sub);margin-top:2px">Week ${tl.week} · ${fmt(today())}</div></div></div>`;
+  }else{
+    ts.innerHTML=`<div class="card" style="padding:14px;font-size:13px;color:var(--mut);border-style:dashed">No workout logged today. Pick one below ↓</div>`;
+  }
+  // workout buttons
+  const icons=["🔥","💪","🦵","💀"];
+  const wb=document.getElementById("workout-btns");wb.innerHTML="";
+  SPLIT.forEach((w,i)=>{
+    const done=Object.values(LOGS).some(l=>l.workout===w&&l.week===CW);
+    const btn=document.createElement("button");
+    btn.className="card tap";
+    btn.style.cssText=`background:var(--s1);border:1px solid ${done?"var(--acc)":"var(--b1)"};border-radius:14px;padding:16px 14px;text-align:left;cursor:pointer;color:var(--txt);font-family:inherit;position:relative;overflow:hidden`;
+    btn.innerHTML=`<div style="position:absolute;inset:0;background:linear-gradient(135deg,transparent 60%,rgba(245,197,24,.06))"></div><div style="font-size:22px;margin-bottom:6px">${icons[i]}</div><div class="bc" style="font-size:19px;font-weight:900;font-style:italic">${w}</div><div style="font-size:10px;color:var(--mut);margin-top:4px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.8px">${WORKOUTS[w].length} EXERCISES</div>${done?`<div style="position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--acc)"></div>`:""}`;
+    btn.onclick=(w=>()=>startWorkout(w))(w);
+    wb.appendChild(btn);
+  });
+  // rules body init
+  const rb=document.getElementById("rules-body");
+  if(!rb.innerHTML)rb.innerHTML=RULES.map(r=>`<div class="rule-item"><span style="font-size:16px;flex-shrink:0;margin-top:1px">${r.i}</span><div><div class="bc-sm" style="font-style:italic;margin-bottom:3px">${r.t}</div><div style="font-size:11px;color:var(--sub);line-height:1.5">${r.b}</div></div></div>`).join("");
+}
+function toggleRules(){
+  rulesOpen=!rulesOpen;
+  document.getElementById("rules-body").classList.toggle("open",rulesOpen);
+  document.getElementById("rules-arr").textContent=rulesOpen?"▲":"▼";
+}
+
+// ── WORKOUT ───────────────────────────────────────────────────────────────────
+function startWorkout(workout){
+  const d=today(),ex=LOGS[d];
+  const data=WORKOUTS[workout].map(e=>({sets:Array.from({length:e.sets},()=>({load:"",reps:"",done:false}))}));
+  AW={date:d,workout,data:(ex&&ex.workout===workout&&ex.data)?ex.data:data};
+  CEX=0;
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-active").classList.add("active");
+  document.querySelector("nav").style.display="none";
+  renderActive();
+}
+function cancelWorkout(){AW=null;stopTimer();navigate("home");}
+function finishWorkout(){
+  if(!AW)return;
+  LOGS[AW.date]={workout:AW.workout,data:AW.data,week:CW};
+  S.set("logs",LOGS);AW=null;stopTimer();navigate("home");
+}
+
+// ── ACTIVE RENDER ─────────────────────────────────────────────────────────────
+function renderActive(){
+  if(!AW)return;
+  const exs=WORKOUTS[AW.workout];
+  document.getElementById("act-title").textContent=AW.workout.toUpperCase();
+  document.getElementById("act-week").textContent="WEEK "+CW;
+  const done=AW.data.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
+  const tot=AW.data.reduce((a,e)=>a+e.sets.length,0);
+  document.getElementById("act-pbar").style.width=`${(done/tot)*100}%`;
+  document.getElementById("act-ptxt").textContent=done+"/"+tot+" SETS COMPLETE";
+  // pills
+  const pe=document.getElementById("ex-pills");pe.innerHTML="";
+  exs.forEach((_,i)=>{
+    const allD=AW.data[i]?.sets.every(s=>s.done);
+    const b=document.createElement("button");
+    b.className="expill tap"+(i===CEX?" cur":allD?" done":"");
+    b.textContent=(allD?"✓ ":"")+(i+1);
+    b.onclick=(i=>()=>{CEX=i;renderActive();})(i);
+    pe.appendChild(b);
+  });
+  // exercise card
+  const ex=exs[CEX];
+  const exData=AW.data[CEX];
+  const rirArr=getRIR(AW.workout,CEX,CW)||ex.rir||[0];
+  // technique badge for block 2
+  const tech=TECHNIQUES[AW.workout]?.[CEX];
+  const techBadge=(CW>=8&&tech)?`<div style="display:inline-block;font-size:10px;background:#1a0a00;border:1px solid #4a2000;border-radius:6px;padding:3px 8px;color:#ff8c00;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;margin-top:6px">⚡ LAST SET: ${tech.toUpperCase()}</div>`:"";
+  const muscleTags=ex.m.map(m=>`<span class="muscle-tag" style="background:${(MC[m]||"#333")}22;color:${MC[m]||"#aaa"};border:1px solid ${(MC[m]||"#333")}44">${m.toUpperCase()}</span>`).join(" ");
+  const setsHTML=exData.sets.map((set,si)=>{
+    const rir=rirArr[si]!==undefined?rirArr[si]:rirArr[rirArr.length-1];
+    return`<div style="display:grid;grid-template-columns:26px 1fr 1fr 52px;gap:6px 8px;margin-bottom:8px;align-items:center">
+      <div style="font-size:13px;color:var(--sub);font-weight:800;font-family:'Barlow Condensed',sans-serif">${si+1}</div>
+      <input type="number" class="set-input" placeholder="—" value="${set.load}" oninput="upd(${CEX},${si},'load',this.value)">
+      <input type="number" class="set-input" placeholder="—" value="${set.reps}" oninput="upd(${CEX},${si},'reps',this.value)">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div class="rir-badge ${set.done?'rir-done':'rir-pending'}">RIR ${rir}</div>
+        <button class="tap" onclick="toggleDone(${CEX},${si})" style="width:34px;height:34px;border-radius:50%;border:${set.done?"none":"2px solid var(--b2)"};background:${set.done?"var(--acc)":"var(--s2)"};cursor:pointer;font-size:14px;font-weight:700">${set.done?"✓":"○"}</button>
+      </div>
+    </div>`;
+  }).join("");
+  const restPresets=[["60s",60],["90s",90],["2m",120],["3m",180],["5m",300]].map(([l,s])=>`<button class="tap timer-preset-btn" onclick="startRest(${s})" style="padding:5px 10px;font-size:11px">${l}</button>`).join("");
+  const prevD=CEX===0,nextD=CEX===exs.length-1;
+  document.getElementById("ex-card").innerHTML=`
+    <div class="card" style="overflow:hidden">
+      <div class="wu-banner">
+        <span style="font-size:14px;flex-shrink:0">🌡️</span>
+        <div>
+          <div style="font-size:9px;color:var(--acc);font-weight:800;letter-spacing:1.5px;margin-bottom:2px;font-family:'Barlow Condensed',sans-serif">WARM-UP: ${ex.wu} SETS BEFORE WORKING SETS</div>
+          <div style="font-size:10px;color:#999;line-height:1.5">${ex.wun}</div>
+        </div>
+      </div>
+      <div style="padding:14px 16px 12px;border-bottom:1px solid var(--b1)">
+        <div style="display:flex;gap:5px;margin-bottom:7px;flex-wrap:wrap">${muscleTags}</div>
+        <div class="bc" style="font-size:23px;font-weight:900;font-style:italic;line-height:1.1">${ex.name}</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:5px;display:flex;gap:12px;flex-wrap:wrap">
+          <span>🔁 ${ex.reps} reps</span><span>⏳ ${ex.rest}</span><span>🎯 RIR <strong style="color:var(--acc)">${rirArr.join(" / ")}</strong></span>
+        </div>
+        ${techBadge}
+        ${ex.note?`<div style="font-size:10px;color:var(--mut);margin-top:7px;line-height:1.5;background:var(--s2);border-radius:8px;padding:7px 10px;border-left:2px solid var(--b2)">📝 ${ex.note}</div>`:""}
+        ${ex.sub1!=="—"?`<div style="font-size:10px;color:var(--fnt);margin-top:6px">Alt: ${ex.sub1} · ${ex.sub2}</div>`:""}
+      </div>
+      <div style="padding:12px 16px 16px">
+        <div class="lbl" style="margin-bottom:9px">WORKING SETS</div>
+        <div style="display:grid;grid-template-columns:26px 1fr 1fr 52px;gap:6px 8px;margin-bottom:6px">
+          <div style="font-size:9px;color:var(--fnt);letter-spacing:.8px;font-family:'Barlow Condensed',sans-serif">#</div>
+          <div style="font-size:9px;color:var(--fnt);letter-spacing:.8px;font-family:'Barlow Condensed',sans-serif">LOAD</div>
+          <div style="font-size:9px;color:var(--fnt);letter-spacing:.8px;font-family:'Barlow Condensed',sans-serif">REPS</div>
+          <div style="font-size:9px;color:var(--fnt);letter-spacing:.8px;font-family:'Barlow Condensed',sans-serif;text-align:center">RIR/✓</div>
+        </div>
+        ${setsHTML}
+        <div style="margin-top:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <div style="font-size:10px;color:var(--mut);font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.8px">REST:</div>
+          ${restPresets}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button class="tap btn btn-ghost" onclick="prevEx()" ${prevD?'style="color:var(--fnt)"':""}>← PREV</button>
+      <button class="tap btn ${nextD?"btn-ghost":"btn-acc"}" onclick="nextEx()" ${nextD?'style="color:var(--fnt)"':""}>NEXT →</button>
+    </div>
+  `;
+}
+function upd(ei,si,f,v){if(!AW)return;AW.data[ei].sets[si][f]=v;}
+function toggleDone(ei,si){
+  if(!AW)return;
+  const s=AW.data[ei].sets[si];
+  s.done=!s.done;
+  if(s.done)startRest(WORKOUTS[AW.workout][ei].rs);
+  renderActive();
+}
+function prevEx(){if(CEX>0){CEX--;renderActive();}}
+function nextEx(){const l=WORKOUTS[AW.workout].length;if(CEX<l-1){CEX++;renderActive();}}
+
+// ── TIMER ─────────────────────────────────────────────────────────────────────
+function startRest(secs){
+  stopTimer();TS=0;TT=secs;
+  document.getElementById("timer-overlay").classList.add("show");
+  updateTimerUI();
+  TI=setInterval(()=>{
+    TS++;updateTimerUI();
+    if(TS>=TT){
+      clearInterval(TI);TI=null;
+      document.getElementById("t-status").textContent="✓ GO!";
+      document.getElementById("t-status").style.color="var(--grn)";
+      document.getElementById("t-circle").style.stroke="var(--grn)";
+      document.getElementById("t-num").style.color="var(--grn)";
+      document.getElementById("t-num").textContent="GO!";
+      // vibrate alarm pattern
+      if(navigator.vibrate)navigator.vibrate([300,100,300,100,300,200,500,200,500]);
+    }
+  },1000);
+}
+function updateTimerUI(){
+  const prog=Math.min(TS/TT,1);
+  const circ=2*Math.PI*100;
+  document.getElementById("t-circle").style.strokeDashoffset=circ*(1-prog);
+  const rem=Math.max(TT-TS,0);
+  document.getElementById("t-num").textContent=rem;
+  document.getElementById("t-num").style.color="var(--acc)";
+  document.getElementById("t-circle").style.stroke="var(--acc)";
+  document.getElementById("t-status").style.color="var(--sub)";
+  document.getElementById("t-status").textContent=`REST — ${TS}s / ${TT}s`;
+}
+function stopTimer(){
+  clearInterval(TI);TI=null;
+  document.getElementById("timer-overlay").classList.remove("show");
+}
+
+// ── PROGRAM ───────────────────────────────────────────────────────────────────
+function renderProgram(){
+  const wi=WL[CW]||{};
+  document.getElementById("prog-wk").textContent="WEEK "+CW;
+  document.getElementById("prog-note").textContent=wi.n||"";
+  const list=document.getElementById("prog-list");list.innerHTML="";
+  const icons=["🔥","💪","🦵","💀"];
+  SPLIT.forEach((workout,wi2)=>{
+    const exs=WORKOUTS[workout];
+    const done=Object.values(LOGS).some(l=>l.workout===workout&&l.week===CW);
+    const id="pi_"+workout.replace(/\W/g,"_");
+    const div=document.createElement("div");
+    div.style.cssText="margin:8px 16px;background:var(--s1);border-radius:16px;border:1px solid var(--b1);overflow:hidden";
+    const hdr=`<button class="tap" onclick="togglePI('${id}')" style="width:100%;background:none;border:none;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:var(--txt);font-family:inherit">
+      <div style="display:flex;align-items:center;gap:11px">
+        <span style="font-size:20px">${icons[wi2]}</span>
+        <div style="text-align:left">
+          <div class="bc" style="font-size:20px;font-weight:900;font-style:italic">${workout}</div>
+          <div style="font-size:10px;color:var(--mut);letter-spacing:.8px;font-family:'Barlow Condensed',sans-serif">${exs.length} EXERCISES · ${exs.reduce((a,e)=>a+e.sets,0)} WORKING SETS</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${done?`<span style="font-size:9px;color:var(--acc);background:#1a1600;padding:2px 7px;border-radius:5px;border:1px solid #2a2200;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px">DONE</span>`:""}
+        <span id="pa_${id}" style="color:var(--mut);font-size:12px">▼</span>
+      </div>
+    </button>`;
+    const body=`<div id="${id}" class="coll-body" style="border-top:1px solid var(--b1)">
+      ${exs.map((ex,i)=>{
+        const rirArr=getRIR(workout,i,CW)||[0];
+        const tech=TECHNIQUES[workout]?.[i];
+        return`<div style="padding:12px 16px;${i<exs.length-1?"border-bottom:1px solid #141414":""}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">${ex.name}</div>
+              <div style="font-size:10px;color:var(--sub);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap">
+                <span>${ex.sets} sets × ${ex.reps}</span><span>${ex.rest}</span><span style="color:var(--acc)">RIR ${rirArr.join("/")}</span>
+                ${(CW>=8&&tech)?`<span style="color:#ff8c00">⚡ ${tech}</span>`:""}
+              </div>
+              <div style="font-size:10px;color:var(--mut);margin-top:5px;background:#0d0d00;border:1px solid #222200;border-radius:6px;padding:4px 8px">
+                🌡️ <strong style="color:#b89000">Warm-up: ${ex.wu} sets</strong> — ${ex.wun}
+              </div>
+            </div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:100px">
+              ${ex.m.map(m=>`<span class="muscle-tag" style="background:${(MC[m]||"#333")}22;color:${MC[m]||"#aaa"};border:1px solid ${(MC[m]||"#333")}44">${m}</span>`).join("")}
+            </div>
+          </div>
+          ${ex.note?`<div style="font-size:10px;color:var(--mut);margin-top:6px;line-height:1.5;border-left:2px solid var(--b2);padding-left:8px">📝 ${ex.note}</div>`:""}
+          ${ex.sub1!=="—"?`<div style="font-size:10px;color:var(--fnt);margin-top:4px">Alt: ${ex.sub1} · ${ex.sub2}</div>`:""}
+        </div>`;
+      }).join("")}
+      <div style="padding:12px 16px 14px">
+        <button class="tap btn btn-acc" onclick="startWorkout('${workout}')">START ${workout.toUpperCase()} ▶</button>
+      </div>
+    </div>`;
+    div.innerHTML=hdr+body;list.appendChild(div);
+  });
+}
+function togglePI(id){
+  const el=document.getElementById(id);
+  const open=el.classList.contains("open");
+  el.classList.toggle("open",!open);
+  const arr=document.getElementById("pa_"+id);
+  if(arr)arr.textContent=open?"▼":"▲";
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────────────────
+function renderHistory(){
+  const entries=Object.entries(LOGS).sort(([a],[b])=>b.localeCompare(a));
+  document.getElementById("hist-cnt").textContent=entries.length+" workouts logged";
+  const list=document.getElementById("hist-list");list.innerHTML="";
+  if(!entries.length){
+    list.innerHTML=`<div style="padding:48px 20px;text-align:center;color:var(--mut)"><div style="font-size:36px;margin-bottom:12px">📋</div><div style="font-size:14px">No workouts yet. Go crush it!</div></div>`;
+    return;
+  }
+  entries.forEach(([date,log])=>{
+    const exs=WORKOUTS[log.workout]||[];
+    const done=log.data?.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)||0;
+    const d=new Date(date+"T00:00:00");
+    const bid="hb_"+date;
+    const detail=exs.map((ex,i)=>{
+      const ds=log.data?.[i]?.sets.filter(s=>s.done)||[];
+      if(!ds.length)return"";
+      return`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:700;color:var(--sub);margin-bottom:4px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px">${ex.name}</div><div style="display:flex;gap:5px;flex-wrap:wrap">${ds.map(s=>`<div style="background:#0a0a0a;border:1px solid var(--b1);border-radius:8px;padding:4px 9px;font-size:11px">${s.load?`<span style="color:var(--acc);font-weight:700">${s.load}</span><span style="color:var(--mut)"> × </span>`:""}<span style="color:#ddd">${s.reps||"—"}</span></div>`).join("")}</div></div>`;
+    }).join("");
+    const div=document.createElement("div");
+    div.className="hist-entry";
+    div.innerHTML=`<div class="card" style="overflow:hidden">
+      <button class="tap" onclick="toggleHist('${bid}')" style="width:100%;background:none;border:none;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:var(--txt);font-family:inherit">
+        <div style="display:flex;gap:11px;align-items:center">
+          <div style="text-align:center;background:var(--s2);border-radius:9px;padding:5px 9px;min-width:44px">
+            <div class="bc" style="font-size:17px;font-weight:900;color:var(--acc)">${d.getDate()}</div>
+            <div style="font-size:8px;color:var(--mut);letter-spacing:.8px;font-family:'Barlow Condensed',sans-serif">${d.toLocaleDateString("en-US",{month:"short"}).toUpperCase()}</div>
+          </div>
+          <div style="text-align:left">
+            <div style="font-weight:700;font-size:14px">${log.workout}</div>
+            <div style="font-size:10px;color:var(--sub)">Week ${log.week} · ${done} sets done</div>
+          </div>
+        </div>
+        <span id="ha_${bid}" style="color:var(--mut);font-size:12px">▼</span>
+      </button>
+      <div id="${bid}" class="coll-body" style="border-top:1px solid #141414;padding:12px 16px">${detail}</div>
+    </div>`;
+    list.appendChild(div);
+  });
+}
+function toggleHist(id){
+  const el=document.getElementById(id);
+  const open=el.classList.contains("open");
+  el.classList.toggle("open",!open);
+  const arr=document.getElementById("ha_"+id);
+  if(arr)arr.textContent=open?"▼":"▲";
+}
+
+// ── PROGRESS ──────────────────────────────────────────────────────────────────
+function renderProgress(){
+  const entries=Object.entries(LOGS);
+  const wC={};SPLIT.forEach(w=>wC[w]=0);
+  entries.forEach(([,l])=>{if(wC[l.workout]!==undefined)wC[l.workout]++;});
+  const wkD={};for(let w=1;w<=12;w++)wkD[w]=entries.filter(([,l])=>l.week===w).length;
+  const maxB=Math.max(...Object.values(wkD),1);
+  const vol=entries.reduce((a,[,l])=>a+(l.data?.reduce((b,ex)=>b+ex.sets.filter(s=>s.done&&s.load&&s.reps).reduce((c,s)=>c+parseFloat(s.load||0)*parseFloat(s.reps||0),0),0)||0),0);
+  const bw=Object.entries(wkD).sort(([,a],[,b])=>b-a)[0]?.[0]||"—";
+  document.getElementById("prog-content").innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      ${[["Total Sessions",Object.keys(LOGS).length],["Total Volume",vol>0?Math.round(vol/1000)+"k":"—"],["Avg/Week",(Object.keys(LOGS).length/12).toFixed(1)],["Best Week","W"+bw]].map(([l,v])=>`
+        <div class="card" style="padding:13px 14px">
+          <div class="lbl" style="margin-bottom:2px">${l}</div>
+          <div class="bc" style="font-size:26px;font-weight:900;font-style:italic;color:var(--acc)">${v}</div>
+        </div>`).join("")}
+    </div>
+    <div class="card" style="padding:14px;margin-bottom:14px">
+      <div class="lbl">SESSIONS BY WEEK</div>
+      <div style="display:flex;gap:4px;align-items:flex-end;height:70px">
+        ${Array.from({length:12},(_,i)=>i+1).map(w=>`
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+            <div style="width:100%;height:${wkD[w]?(wkD[w]/maxB)*70:3}px;background:${wkD[w]?"var(--acc)":"var(--b1)"};border-radius:2px 2px 0 0;transition:height .3s"></div>
+            <div style="font-size:8px;color:var(--mut);font-family:'Barlow Condensed',sans-serif">W${w}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="lbl">SESSIONS BY TYPE</div>
+      ${Object.entries(wC).map(([w,count])=>`
+        <div style="margin-bottom:11px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <div style="font-size:12px;font-weight:600">${w}</div>
+            <div class="bc" style="font-size:16px;font-weight:900;color:var(--acc)">${count}</div>
+          </div>
+          <div class="pbar-t"><div class="pbar-f" style="width:${Math.min((count/Math.max(...Object.values(wC),1))*100,100)}%"></div></div>
+        </div>`).join("")}
+    </div>
+  `;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
